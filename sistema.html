@@ -1,0 +1,2847 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projetare ERP — Sistema de Gestão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Biblioteca do Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg: #0f0f11;
+  --bg2: #16161a;
+  --bg3: #1c1c22;
+  --bg4: #242430;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0eee8;
+  --text2: #9b9893;
+  --text3: #5c5a57;
+  --accent: #e8c547;
+  --accent2: #b89b2f;
+  --blue: #4a9eff;
+  --green: #4ecb8c;
+  --red: #ff5c5c;
+  --orange: #ff8c42;
+  --purple: #a78bfa;
+  --teal: #2dd4bf;
+  --sidebar: 240px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  overflow: hidden;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar);
+  height: 100vh;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+}
+
+.logo-sub {
+  font-size: 11px;
+  color: var(--text3);
+  font-weight: 400;
+  margin-top: 2px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.nav {
+  flex: 1;
+  padding: 12px 10px;
+  overflow-y: auto;
+}
+
+.nav-section {
+  margin-bottom: 4px;
+}
+
+.nav-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text3);
+  padding: 12px 10px 6px;
+  font-weight: 500;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: var(--text2);
+  font-size: 13.5px;
+  font-weight: 400;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active { background: rgba(232,197,71,0.12); color: var(--accent); }
+
+.nav-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+.nav-item.active .nav-icon { opacity: 1; }
+
+.sidebar-bottom {
+  padding: 16px 10px;
+  border-top: 1px solid var(--border);
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e8c547, #b89b2f);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0f0f11;
+  flex-shrink: 0;
+}
+
+.user-name { font-size: 13px; font-weight: 500; }
+.user-role { font-size: 11px; color: var(--text3); }
+
+/* MAIN */
+.main {
+  margin-left: var(--sidebar);
+  flex: 1;
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(15,15,17,0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.page-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.badge-btn {
+  position: relative;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text2);
+  transition: all 0.15s;
+}
+.badge-btn:hover { background: var(--bg4); color: var(--text); }
+
+.badge-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  background: var(--red);
+  border-radius: 50%;
+  border: 1.5px solid var(--bg);
+}
+
+.content {
+  padding: 24px 28px;
+  max-width: 1400px;
+}
+
+/* CARDS */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.card-sm {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+/* GRID */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; }
+
+/* METRICS */
+.metric {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.metric-label {
+  font-size: 11px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-weight: 500;
+}
+
+.metric-value {
+  font-size: 26px;
+  font-weight: 600;
+  margin-top: 6px;
+  color: var(--text);
+  letter-spacing: -1px;
+}
+
+.metric-sub {
+  font-size: 12px;
+  color: var(--text3);
+  margin-top: 4px;
+}
+
+.metric-up { color: var(--green); }
+.metric-down { color: var(--red); }
+
+/* STATUS BADGES */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.badge-green { background: rgba(78,203,140,0.12); color: var(--green); }
+.badge-red { background: rgba(255,92,92,0.12); color: var(--red); }
+.badge-blue { background: rgba(74,158,255,0.12); color: var(--blue); }
+.badge-orange { background: rgba(255,140,66,0.12); color: var(--orange); }
+.badge-purple { background: rgba(167,139,250,0.12); color: var(--purple); }
+.badge-teal { background: rgba(45,212,191,0.12); color: var(--teal); }
+.badge-accent { background: rgba(232,197,71,0.12); color: var(--accent); }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 12px 12px;
+  font-size: 13.5px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #0f0f11;
+}
+.btn-primary:hover { background: #f0d050; }
+
+.btn-ghost {
+  background: var(--bg3);
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: var(--bg4); color: var(--text); }
+
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+/* PROGRESS */
+.progress-bar {
+  height: 6px;
+  background: var(--bg4);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+/* ALERT */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.alert-warning { background: rgba(255,140,66,0.1); border: 1px solid rgba(255,140,66,0.2); color: var(--orange); }
+.alert-danger { background: rgba(255,92,92,0.1); border: 1px solid rgba(255,92,92,0.2); color: var(--red); }
+.alert-info { background: rgba(74,158,255,0.1); border: 1px solid rgba(74,158,255,0.2); color: var(--blue); }
+.alert-success { background: rgba(78,203,140,0.1); border: 1px solid rgba(78,203,140,0.2); color: var(--green); }
+
+/* KANBAN */
+.kanban {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.kanban-col {
+  min-width: 220px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  flex-shrink: 0;
+}
+
+.kanban-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.kanban-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.kanban-count {
+  background: var(--bg4);
+  color: var(--text3);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 10px;
+}
+
+.kanban-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.kanban-card:hover { border-color: var(--border2); }
+
+.kanban-card-title { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+.kanban-card-sub { font-size: 11.5px; color: var(--text3); }
+
+/* CHART (pure CSS) */
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 100px;
+  padding: 0 4px;
+}
+
+.bar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.bar {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  min-height: 4px;
+  transition: height 0.6s ease;
+}
+
+.bar-label { font-size: 10px; color: var(--text3); white-space: nowrap; }
+
+/* FUNIL */
+.funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.funnel-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.funnel-bar-wrap {
+  flex: 1;
+  height: 28px;
+  background: var(--bg4);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.funnel-bar {
+  height: 100%;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  transition: width 0.6s ease;
+}
+.funnel-num { font-size: 12px; font-weight: 600; min-width: 30px; text-align: right; color: var(--text2); }
+
+/* MODAL */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  width: 500px;
+  max-width: 90vw;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.modal-title { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+.modal-sub { font-size: 13px; color: var(--text3); margin-bottom: 20px; }
+
+/* FORM */
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 12px; color: var(--text3); font-weight: 500; margin-bottom: 5px; display: block; }
+.form-input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: var(--text);
+  font-size: 13.5px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-input:focus { border-color: var(--accent); }
+.form-input::placeholder { color: var(--text3); }
+
+select.form-input { cursor: pointer; }
+
+/* TABS */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.tab {
+  padding: 10px 16px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.15s;
+}
+.tab:hover { color: var(--text2); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* SECTION */
+.section { margin-bottom: 24px; }
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.section-sub {
+  font-size: 12px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+/* SPEEDOMETER */
+.speedo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0;
+}
+.speedo-svg { width: 140px; height: 80px; }
+
+/* NOTIFICATION */
+.notif-list { display: flex; flex-direction: column; gap: 2px; }
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.notif-item:hover { background: var(--bg3); }
+.notif-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.notif-text { font-size: 13px; color: var(--text2); line-height: 1.45; }
+.notif-time { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* TIMELINE */
+.timeline { display: flex; flex-direction: column; }
+.timeline-item {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 16px;
+  position: relative;
+}
+.timeline-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 16px;
+  bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+.timeline-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.timeline-content { flex: 1; }
+.timeline-title { font-size: 13px; font-weight: 500; }
+.timeline-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+/* MODULE HIDDEN */
+.module { display: none; }
+.module.active { display: block; }
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+/* CHIP */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  background: var(--bg4);
+  border-radius: 20px;
+  font-size: 11.5px;
+  color: var(--text2);
+}
+
+/* Pulse animation for alerts */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+.pulse { animation: pulse 2s ease-in-out infinite; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+
+/* Notification Panel */
+.notif-panel {
+  display: none;
+  position: absolute;
+  top: 52px;
+  right: 0;
+  width: 360px;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  z-index: 150;
+  overflow: hidden;
+}
+.notif-panel.open { display: block; }
+.notif-panel-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Row actions */
+.row-actions { display: flex; gap: 6px; }
+.act-btn {
+  padding: 4px 10px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 11.5px;
+  color: var(--text2);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.act-btn:hover { background: var(--bg4); color: var(--text); }
+
+/* Vehicle KPI circle */
+.kpi-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Cash flow chart */
+.cf-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 120px;
+}
+.cf-bar-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+/* Input number */
+input[type=number] { -moz-appearance: textfield; }
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+/* Toggle */
+.toggle {
+  width: 36px;
+  height: 20px;
+  background: var(--bg4);
+  border-radius: 10px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.toggle.on { background: var(--accent); }
+.toggle::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: white;
+  border-radius: 50%;
+  top: 3px;
+  left: 3px;
+  transition: transform 0.2s;
+}
+.toggle.on::after { transform: translateX(16px); }
+
+@media (max-width: 900px) {
+  .grid-4 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-text">Projetare</div>
+    <div class="logo-sub">Sistema ERP</div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <button class="nav-item active" onclick="showModule('dashboard')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/>
+          <rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/>
+        </svg>
+        Painel de Controle
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Comercial</div>
+      <button class="nav-item" onclick="showModule('vendas')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M2 8h12M2 4h8M2 12h6"/><circle cx="13" cy="12" r="2.5"/>
+        </svg>
+        Vendas & CRM
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Operacional</div>
+      <button class="nav-item" onclick="showModule('estoque')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1" y="6" width="14" height="9" rx="1.5"/>
+          <path d="M5 6V3.5A2.5 2.5 0 0 1 7.5 1h1A2.5 2.5 0 0 1 11 3.5V6"/>
+        </svg>
+        Estoque
+      </button>
+      <button class="nav-item" onclick="showModule('producao')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M2 14V8l4-6 4 6v6M10 14V10h4v4"/>
+          <path d="M6 14v-3h2v3"/>
+        </svg>
+        Produção
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Gestão</div>
+      <button class="nav-item" onclick="showModule('rh')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
+        </svg>
+        Recursos Humanos
+      </button>
+      <button class="nav-item" onclick="showModule('veiculos')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M1 8l2-4h10l2 4"/><rect x="1" y="8" width="14" height="5" rx="1.5"/>
+          <circle cx="4" cy="13" r="1.5"/><circle cx="12" cy="13" r="1.5"/>
+        </svg>
+        Frota & Veículos
+      </button>
+      <button class="nav-item" onclick="showModule('financeiro')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1" y="3" width="14" height="10" rx="1.5"/>
+          <path d="M1 7h14"/><circle cx="8" cy="10" r="1.5"/>
+        </svg>
+        Financeiro
+      </button>
+    </div>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="user-card">
+<div style="padding: 8px 10px;">
+    <button onclick="fazerLogout()" style="background: none; border: 1px solid #3a3a3f; color: #9b9893; padding: 6px 12px; border-radius: 6px; width: 100%; cursor: pointer;">🚪 Sair do sistema</button>
+</div>
+      <div class="avatar">GS</div>
+      <div>
+        <div class="user-name">Gestor Admin</div>
+        <div class="user-role">Acesso Total</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Painel de Controle</div>
+    <div class="topbar-right" style="position:relative">
+      <div class="badge-btn" onclick="toggleNotif()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M8 1a5 5 0 0 1 5 5v3l1.5 2.5h-13L3 9V6a5 5 0 0 1 5-5z"/>
+          <path d="M6 13.5a2 2 0 0 0 4 0"/>
+        </svg>
+        <div class="badge-dot"></div>
+      </div>
+
+      <!-- Notif Panel -->
+      <div class="notif-panel" id="notif-panel">
+        <div class="notif-panel-header">
+          <span>Alertas Inteligentes</span>
+          <span class="badge badge-red">7 novos</span>
+        </div>
+        <div style="padding:8px;" class="notif-list">
+          <div class="notif-item">
+            <div class="notif-dot" style="background:var(--red)"></div>
+            <div>
+              <div class="notif-text">Estoque de corrediças telescópicas no mínimo crítico</div>
+              <div class="notif-time">Gerar pedido de compra? · agora</div>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-dot" style="background:var(--orange)"></div>
+            <div>
+              <div class="notif-text">OP-1041 (Projeto Kathiuscia) com 2 dias de atraso na expedição</div>
+              <div class="notif-time">Produção · 2h atrás</div>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-dot" style="background:var(--blue)"></div>
+            <div>
+              <div class="notif-text">Renovação de EPIs programada para 01/07/2026</div>
+              <div class="notif-time">RH · 1 dia atrás</div>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-dot" style="background:var(--orange)"></div>
+            <div>
+              <div class="notif-text">Caminhão atingiu 9.800km desde a última troca de óleo</div>
+              <div class="notif-time">Frota · 1 dia atrás</div>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-dot" style="background:var(--green)"></div>
+            <div>
+              <div class="notif-text">3 orçamentos aguardam envio para clientes</div>
+              <div class="notif-time">Vendas · 3h atrás</div>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-dot" style="background:var(--purple)"></div>
+            <div>
+              <div class="notif-text">Treinamento de segurança do operador CNC vence em 10 dias</div>
+              <div class="notif-time">SST · 2 dias atrás</div>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-dot" style="background:var(--red)"></div>
+            <div>
+              <div class="notif-text">Inadimplência: R$ 18.400 em parcelas vencidas há mais de 15 dias</div>
+              <div class="notif-time">Financeiro · 3 dias atrás</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="badge-btn">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="8" cy="8" r="7"/><path d="M8 5v3l2 2"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="module active" id="mod-dashboard">
+
+      <!-- Resumo do dia -->
+      <div class="section">
+        <div class="grid-4">
+          <div class="alert alert-warning" style="margin:0">
+            <span>📋</span>
+            <div>
+              <div style="font-weight:600;font-size:14px">2 medições técnicas agendadas</div>
+              <div style="font-size:12px;margin-top:2px;opacity:0.8">Hoje · Eduardo (10h) e Fernanda (14h)</div>
+            </div>
+          </div>
+          <div class="alert alert-info" style="margin:0">
+            <span>📄</span>
+            <div>
+              <div style="font-weight:600;font-size:14px">3 orçamentos para enviar</div>
+              <div style="font-size:12px;margin-top:2px;opacity:0.8">Aguardam aprovação da gestão</div>
+            </div>
+          </div>
+          <div class="alert alert-danger" style="margin:0;animation:pulse 2s infinite">
+            <span>🚨</span>
+            <div>
+              <div style="font-weight:600;font-size:14px">OP-1041 atrasada — 2 dias</div>
+              <div style="font-size:12px;margin-top:2px;opacity:0.8">Kathiuscia · Expedição bloqueada</div>
+            </div>
+          </div>
+          <div class="alert alert-success" style="margin:0">
+            <span>✅</span>
+            <div>
+              <div style="font-weight:600;font-size:14px">1 OP prevista para expedição</div>
+              <div style="font-size:12px;margin-top:2px;opacity:0.8">OP-1039 · Projeto Eduardo</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIs principais -->
+      <div class="section">
+        <div class="grid-4">
+          <div class="metric">
+            <div class="metric-label">Faturamento do Mês</div>
+            <div class="metric-value">R$ 284k</div>
+            <div class="metric-sub">
+              <span class="metric-up">↑ 12%</span> vs mês anterior
+            </div>
+            <div style="margin-top:10px">
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:4px">
+                <span>Meta: R$ 350k</span><span>81%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:81%;background:var(--accent)"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">OPs Ativas</div>
+            <div class="metric-value">23</div>
+            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+              <span class="badge badge-blue">8 Projeto</span>
+              <span class="badge badge-orange">11 Fábrica</span>
+              <span class="badge badge-green">4 Montagem</span>
+            </div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Taxa de Conversão</div>
+            <div class="metric-value">34<span style="font-size:16px;color:var(--text3)">%</span></div>
+            <div class="metric-sub">Ticket médio: <strong style="color:var(--text)">R$ 24.800</strong></div>
+            <div style="margin-top:10px">
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:34%;background:var(--blue)"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Margem Média</div>
+            <div class="metric-value" style="color:var(--green)">28<span style="font-size:16px">%</span></div>
+            <div class="metric-sub">
+              <span class="metric-down">↓ 3pp</span> vs meta (31%)
+            </div>
+            <div style="margin-top:10px">
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:28%;background:var(--green)"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fábrica + Financeiro + Vendas -->
+      <div class="grid-3 section">
+
+        <!-- Pulso da Fábrica -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🏭 Pulso da Fábrica</span>
+            <button class="btn btn-ghost btn-sm" onclick="showModule('producao')">Ver tudo</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                <span style="color:var(--text2)">Corte</span><span style="font-weight:600">10 OPs</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:40%;background:var(--blue)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                <span style="color:var(--text2)">Coladeira de Borda</span>
+                <span style="font-weight:600;color:var(--orange)">25 OPs ⚠️</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:100%;background:var(--orange)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                <span style="color:var(--text2)">Furação / CNC</span><span style="font-weight:600">8 OPs</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:32%;background:var(--purple)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                <span style="color:var(--text2)">Pré-montagem</span><span style="font-weight:600">6 OPs</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:24%;background:var(--teal)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                <span style="color:var(--text2)">Embalagem</span><span style="font-weight:600">5 OPs</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:20%;background:var(--green)"></div></div>
+            </div>
+            <div class="divider"></div>
+            <div style="display:flex;justify-content:space-between">
+              <div class="chip">Índice de Refugo: <strong style="color:var(--orange);margin-left:4px">3.2%</strong></div>
+              <span class="badge badge-red">2 OPs atrasadas</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saúde Financeira -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">💰 Saúde Financeira</span>
+            <button class="btn btn-ghost btn-sm" onclick="showModule('financeiro')">Ver tudo</button>
+          </div>
+          <!-- Mini fluxo de caixa -->
+          <div class="bar-chart" style="height:90px;margin-bottom:12px">
+            <div class="bar-item">
+              <div class="bar" style="height:45%;background:var(--green);opacity:0.7"></div>
+              <span class="bar-label">Jan</span>
+            </div>
+            <div class="bar-item">
+              <div class="bar" style="height:60%;background:var(--green);opacity:0.7"></div>
+              <span class="bar-label">Fev</span>
+            </div>
+            <div class="bar-item">
+              <div class="bar" style="height:80%;background:var(--green);opacity:0.7"></div>
+              <span class="bar-label">Mar</span>
+            </div>
+            <div class="bar-item">
+              <div class="bar" style="height:55%;background:var(--green);opacity:0.7"></div>
+              <span class="bar-label">Abr</span>
+            </div>
+            <div class="bar-item">
+              <div class="bar" style="height:70%;background:var(--accent)"></div>
+              <span class="bar-label" style="color:var(--accent)">Mai</span>
+            </div>
+            <div class="bar-item">
+              <div class="bar" style="height:40%;background:var(--blue);opacity:0.5;border:1px dashed var(--blue)"></div>
+              <span class="bar-label">Jun</span>
+            </div>
+            <div class="bar-item">
+              <div class="bar" style="height:30%;background:var(--red);opacity:0.5;border:1px dashed var(--red)"></div>
+              <span class="bar-label" style="color:var(--red)">Jul</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-direction:column">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
+              <span style="color:var(--text2)">A Receber (30d)</span>
+              <span style="color:var(--green);font-weight:600">R$ 142.800</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
+              <span style="color:var(--text2)">A Pagar (30d)</span>
+              <span style="color:var(--red);font-weight:600">R$ 98.300</span>
+            </div>
+            <div class="divider" style="margin:4px 0"></div>
+            <div class="alert alert-danger" style="margin:0;padding:8px 10px">
+              <span style="font-size:14px">⚠️</span>
+              <div style="font-size:12px">
+                <strong>Inadimplência: R$ 18.400</strong><br>
+                <span style="opacity:0.8">Vencidos há mais de 15 dias</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Funil Comercial -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📊 Termômetro Comercial</span>
+            <button class="btn btn-ghost btn-sm" onclick="showModule('vendas')">Ver tudo</button>
+          </div>
+          <div class="funnel">
+            <div class="funnel-item">
+              <div style="font-size:12px;color:var(--text3);width:80px;text-align:right">Contatos</div>
+              <div class="funnel-bar-wrap">
+                <div class="funnel-bar" style="width:100%;background:var(--blue);opacity:0.7;color:#fff">48</div>
+              </div>
+            </div>
+            <div class="funnel-item">
+              <div style="font-size:12px;color:var(--text3);width:80px;text-align:right">Visitas</div>
+              <div class="funnel-bar-wrap">
+                <div class="funnel-bar" style="width:75%;background:var(--purple);opacity:0.8;color:#fff">36</div>
+              </div>
+            </div>
+            <div class="funnel-item">
+              <div style="font-size:12px;color:var(--text3);width:80px;text-align:right">Orçamentos</div>
+              <div class="funnel-bar-wrap">
+                <div class="funnel-bar" style="width:52%;background:var(--accent);color:#0f0f11">25</div>
+              </div>
+            </div>
+            <div class="funnel-item">
+              <div style="font-size:12px;color:var(--text3);width:80px;text-align:right">Em negoc.</div>
+              <div class="funnel-bar-wrap">
+                <div class="funnel-bar" style="width:29%;background:var(--orange);opacity:0.9;color:#fff">14</div>
+              </div>
+            </div>
+            <div class="funnel-item">
+              <div style="font-size:12px;color:var(--text3);width:80px;text-align:right">Fechados</div>
+              <div class="funnel-bar-wrap">
+                <div class="funnel-bar" style="width:17%;background:var(--green);color:#fff">8</div>
+              </div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:8px;font-weight:500;text-transform:uppercase;letter-spacing:0.6px">Top Parceiros do Mês</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;justify-content:space-between;font-size:13px;align-items:center">
+              <span>Arq. Marina Souza</span><span class="badge badge-green">3 fechados</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;align-items:center">
+              <span>Studio Casa Nova</span><span class="badge badge-blue">2 fechados</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;align-items:center">
+              <span>Arq. Rafael Torres</span><span class="badge badge-blue">2 fechados</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end dashboard -->
+
+    <!-- ===== VENDAS ===== -->
+    <div class="module" id="mod-vendas">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'v-crm')">CRM / Pipeline</div>
+        <div class="tab" onclick="switchTab(this,'v-agenda')">Agenda e Medições</div>
+        <div class="tab" onclick="switchTab(this,'v-orcamentos')">Orçamentos</div>
+        <div class="tab" onclick="switchTab(this,'v-contratos')">Contratos</div>
+        <div class="tab" onclick="switchTab(this,'v-kpis')">KPIs de Vendas</div>
+      </div>
+
+      <!-- CRM -->
+      <div class="tab-content active" id="v-crm">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Pipeline de Vendas</div>
+            <div class="section-sub">Gestão de oportunidades e relacionamento</div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-novo-cliente')">+ Novo Contato</button>
+        </div>
+        <div class="kanban">
+          <div class="kanban-col">
+            <div class="kanban-header">
+              <span class="kanban-title">Contato Inicial</span>
+              <span class="kanban-count">6</span>
+            </div>
+            <div class="kanban-card"><div class="kanban-card-title">Sra. Juliana Mendes</div><div class="kanban-card-sub">Cozinha planejada · Contato: WhatsApp</div><div style="margin-top:8px;display:flex;gap:4px"><span class="badge badge-blue">Cliente Final</span></div></div>
+            <div class="kanban-card"><div class="kanban-card-title">Arq. Renata Lima</div><div class="kanban-card-sub">3 ambientes · Referência parceira</div><div style="margin-top:8px"><span class="badge badge-purple">Arquiteta</span></div></div>
+            <div class="kanban-card"><div class="kanban-card-title">Sr. Carlos Peixoto</div><div class="kanban-card-sub">Suite + closet · Indicação</div><div style="margin-top:8px"><span class="badge badge-blue">Cliente Final</span></div></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-header">
+              <span class="kanban-title">Visita Agendada</span>
+              <span class="kanban-count">4</span>
+            </div>
+            <div class="kanban-card" style="border-left:3px solid var(--accent)"><div class="kanban-card-title">Eduardo Costa</div><div class="kanban-card-sub">Medição: 16/04 · 10h00</div><div style="margin-top:8px"><span class="badge badge-accent">Hoje</span></div></div>
+            <div class="kanban-card"><div class="kanban-card-title">Fernanda Alves</div><div class="kanban-card-sub">Medição: 16/04 · 14h00</div><div style="margin-top:8px"><span class="badge badge-accent">Hoje</span></div></div>
+            <div class="kanban-card"><div class="kanban-card-title">Marcelo Nunes</div><div class="kanban-card-sub">Visita: 18/04 · 09h00</div><div style="margin-top:8px"><span class="badge badge-teal">Em breve</span></div></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-header">
+              <span class="kanban-title">Orçamento Enviado</span>
+              <span class="kanban-count">7</span>
+            </div>
+            <div class="kanban-card"><div class="kanban-card-title">Família Rodrigues</div><div class="kanban-card-sub">R$ 32.400 · Enviado há 5 dias</div><div style="margin-top:8px"><span class="badge badge-orange">Follow-up pendente</span></div></div>
+            <div class="kanban-card"><div class="kanban-card-title">Construtora Viva</div><div class="kanban-card-sub">R$ 87.600 · 4 apartamentos</div><div style="margin-top:8px"><span class="badge badge-purple">Construtora</span></div></div>
+            <div class="kanban-card"><div class="kanban-card-title">Arq. Paulo Santos</div><div class="kanban-card-sub">R$ 18.200 · Aguardando cliente</div><div style="margin-top:8px"><span class="badge badge-purple">Arquiteto</span></div></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-header">
+              <span class="kanban-title">Em Negociação</span>
+              <span class="kanban-count">5</span>
+            </div>
+            <div class="kanban-card" style="border-left:3px solid var(--orange)"><div class="kanban-card-title">Família Oliveira</div><div class="kanban-card-sub">Pedindo desconto · R$ 42.000</div><div style="margin-top:8px"><span class="badge badge-orange">Atenção</span></div></div>
+            <div class="kanban-card"><div class="kanban-card-title">Ana Cristina</div><div class="kanban-card-sub">Revisando materiais · R$ 24.800</div><div style="margin-top:8px"><span class="badge badge-blue">Ativo</span></div></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-header">
+              <span class="kanban-title">Ganhamos ✓</span>
+              <span class="kanban-count">8</span>
+            </div>
+            <div class="kanban-card" style="border-left:3px solid var(--green)"><div class="kanban-card-title">Kathiuscia Rabelo</div><div class="kanban-card-sub">R$ 68.400 · Projeto completo</div><div style="margin-top:8px"><span class="badge badge-green">OP gerada</span></div></div>
+            <div class="kanban-card" style="border-left:3px solid var(--green)"><div class="kanban-card-title">Marcela e Bruno</div><div class="kanban-card-sub">R$ 31.200 · Em produção</div><div style="margin-top:8px"><span class="badge badge-green">Em fábrica</span></div></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-header">
+              <span class="kanban-title">Perdemos</span>
+              <span class="kanban-count">3</span>
+            </div>
+            <div class="kanban-card" style="opacity:0.5"><div class="kanban-card-title">João Lima</div><div class="kanban-card-sub">Escolheu concorrente · R$ 28k</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agenda -->
+      <div class="tab-content" id="v-agenda" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">Agenda de Visitas e Medições</div></div>
+          <button class="btn btn-primary" onclick="openModal('modal-agendar')">+ Agendar Visita</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">📅 Próximas Visitas</span></div>
+            <div class="timeline">
+              <div class="timeline-item">
+                <div class="timeline-dot" style="background:var(--accent)"></div>
+                <div class="timeline-content">
+                  <div class="timeline-title">Eduardo Costa — Medição Técnica</div>
+                  <div class="timeline-sub">16/04 · 10h00 · Rua das Flores, 240 · Luiz (medidor)</div>
+                  <div style="margin-top:6px;display:flex;gap:4px"><span class="badge badge-accent">Hoje</span><span class="badge badge-blue">Cozinha + Sala</span></div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot" style="background:var(--accent)"></div>
+                <div class="timeline-content">
+                  <div class="timeline-title">Fernanda Alves — Medição Técnica</div>
+                  <div class="timeline-sub">16/04 · 14h00 · Av. Central, 890 · Luiz (medidor)</div>
+                  <div style="margin-top:6px;display:flex;gap:4px"><span class="badge badge-accent">Hoje</span><span class="badge badge-purple">Suíte + Closet</span></div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot" style="background:var(--bg4);border:1px solid var(--border2)"></div>
+                <div class="timeline-content">
+                  <div class="timeline-title">Marcelo Nunes — Visita Comercial</div>
+                  <div class="timeline-sub">18/04 · 09h00 · Setor Noroeste</div>
+                  <div style="margin-top:6px"><span class="badge badge-teal">Pré-venda</span></div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot" style="background:var(--bg4);border:1px solid var(--border2)"></div>
+                <div class="timeline-content">
+                  <div class="timeline-title">Construtora Viva — Apresentação</div>
+                  <div class="timeline-sub">22/04 · 15h00 · Sede da Construtora</div>
+                  <div style="margin-top:6px"><span class="badge badge-purple">Comercial</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">📋 Checklist de Medição — Eduardo Costa</span></div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+                <span>Medidas gerais do ambiente</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+                <span>Pontos de água e esgoto mapeados</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+                <span>Posição das tomadas e quadro elétrico</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+                <div class="toggle" onclick="this.classList.toggle('on')"></div>
+                <span>Desnível de piso (nível a laser)</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+                <div class="toggle" onclick="this.classList.toggle('on')"></div>
+                <span>Esquadro das paredes verificado</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+                <div class="toggle" onclick="this.classList.toggle('on')"></div>
+                <span>Fotos do ambiente registradas (8 fotos)</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+                <div class="toggle" onclick="this.classList.toggle('on')"></div>
+                <span>Vídeo panorâmico gravado</span>
+              </div>
+              <div class="divider"></div>
+              <button class="btn btn-primary" style="width:100%">Salvar Checklist e Gerar Orçamento</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Orçamentos -->
+      <div class="tab-content" id="v-orcamentos" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">Motor de Orçamentos</div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost">Importar XML/Promob</button>
+            <button class="btn btn-primary" onclick="openModal('modal-orcamento')">+ Novo Orçamento</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Nº</th><th>Cliente</th><th>Ambiente</th><th>Material</th><th>Valor Total</th><th>Margem</th><th>Status</th><th>Ações</th>
+              </tr></thead>
+              <tbody>
+                <tr>
+                  <td><span style="font-family:'DM Mono',monospace;font-size:12px">ORC-108</span></td>
+                  <td><strong>Kathiuscia Rabelo</strong></td>
+                  <td>Cozinha + Sala + 2 Quartos</td>
+                  <td>MDF Branco TX + Häfele</td>
+                  <td style="color:var(--accent);font-weight:600">R$ 68.400</td>
+                  <td><span class="badge badge-green">31%</span></td>
+                  <td><span class="badge badge-green">Aprovado</span></td>
+                  <td class="row-actions"><button class="act-btn">Ver OP</button></td>
+                </tr>
+                <tr>
+                  <td><span style="font-family:'DM Mono',monospace;font-size:12px">ORC-112</span></td>
+                  <td><strong>Eduardo Costa</strong></td>
+                  <td>Cozinha Americana</td>
+                  <td>MDF Madeirado + Rometal</td>
+                  <td style="color:var(--accent);font-weight:600">R$ 24.800</td>
+                  <td><span class="badge badge-green">28%</span></td>
+                  <td><span class="badge badge-orange">Aguardando</span></td>
+                  <td class="row-actions"><button class="act-btn">Enviar</button><button class="act-btn">Editar</button></td>
+                </tr>
+                <tr>
+                  <td><span style="font-family:'DM Mono',monospace;font-size:12px">ORC-113</span></td>
+                  <td><strong>Família Oliveira</strong></td>
+                  <td>Cozinha + Área Gourmet</td>
+                  <td>MDF Premium + Häfele Total</td>
+                  <td style="color:var(--accent);font-weight:600">R$ 42.000</td>
+                  <td><span class="badge badge-orange">24%</span></td>
+                  <td><span class="badge badge-blue">Em negociação</span></td>
+                  <td class="row-actions"><button class="act-btn">Clonar</button><button class="act-btn">Editar</button></td>
+                </tr>
+                <tr>
+                  <td><span style="font-family:'DM Mono',monospace;font-size:12px">ORC-114</span></td>
+                  <td><strong>Construtora Viva</strong></td>
+                  <td>4 Aptos — Padrão A</td>
+                  <td>MDF Branco TX — Série</td>
+                  <td style="color:var(--accent);font-weight:600">R$ 87.600</td>
+                  <td><span class="badge badge-green">33%</span></td>
+                  <td><span class="badge badge-orange">Enviado</span></td>
+                  <td class="row-actions"><button class="act-btn">Follow-up</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contratos -->
+      <div class="tab-content" id="v-contratos" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">Contratos e Assinatura Digital</div></div>
+          <button class="btn btn-primary">+ Gerar Contrato</button>
+        </div>
+        <div class="grid-3">
+          <div class="card-sm">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+              <div>
+                <div style="font-size:14px;font-weight:600">Kathiuscia Rabelo</div>
+                <div style="font-size:12px;color:var(--text3)">Contrato nº 2024-088</div>
+              </div>
+              <span class="badge badge-green">Assinado</span>
+            </div>
+            <div style="font-size:13px;color:var(--text2)">Valor: <strong style="color:var(--text)">R$ 68.400</strong></div>
+            <div style="font-size:12px;color:var(--text3);margin-top:4px">Assinado em: 02/04/2024 · Digital</div>
+            <div class="divider"></div>
+            <div style="display:flex;gap:6px">
+              <button class="act-btn">Download PDF</button>
+              <button class="act-btn">Ver Parcelas</button>
+            </div>
+          </div>
+          <div class="card-sm">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+              <div>
+                <div style="font-size:14px;font-weight:600">Eduardo Costa</div>
+                <div style="font-size:12px;color:var(--text3)">Contrato nº 2024-091</div>
+              </div>
+              <span class="badge badge-orange">Aguardando assinatura</span>
+            </div>
+            <div style="font-size:13px;color:var(--text2)">Valor: <strong style="color:var(--text)">R$ 24.800</strong></div>
+            <div style="font-size:12px;color:var(--text3);margin-top:4px">Gerado em: 14/04/2024 · Envio pendente</div>
+            <div class="divider"></div>
+            <div style="display:flex;gap:6px">
+              <button class="act-btn">Enviar para assinatura</button>
+            </div>
+          </div>
+          <div class="card-sm" style="border:1px dashed var(--border2);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:120px" onclick="openModal('modal-orcamento')">
+            <div style="text-align:center;color:var(--text3)">
+              <div style="font-size:28px;margin-bottom:4px">+</div>
+              <div style="font-size:13px">Gerar novo contrato</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIs Vendas -->
+      <div class="tab-content" id="v-kpis" style="display:none">
+        <div class="grid-4" style="margin-bottom:16px">
+          <div class="metric"><div class="metric-label">Taxa de Conversão</div><div class="metric-value" style="color:var(--accent)">34%</div><div class="metric-sub">↑ 5pp vs mês anterior</div></div>
+          <div class="metric"><div class="metric-label">Ticket Médio</div><div class="metric-value">R$ 24,8k</div><div class="metric-sub">Última semana</div></div>
+          <div class="metric"><div class="metric-label">Orçamentos Emitidos</div><div class="metric-value">25</div><div class="metric-sub">Este mês</div></div>
+          <div class="metric"><div class="metric-label">Projetos Fechados</div><div class="metric-value" style="color:var(--green)">8</div><div class="metric-sub">Aprovados este mês</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Curva ABC — Parceiros</span></div>
+            <table>
+              <thead><tr><th>Parceiro</th><th>Projetos</th><th>Volume</th><th>Classe</th></tr></thead>
+              <tbody>
+                <tr><td>Arq. Marina Souza</td><td>8</td><td>R$ 192k</td><td><span class="badge badge-accent">A</span></td></tr>
+                <tr><td>Studio Casa Nova</td><td>5</td><td>R$ 118k</td><td><span class="badge badge-accent">A</span></td></tr>
+                <tr><td>Arq. Rafael Torres</td><td>4</td><td>R$ 87k</td><td><span class="badge badge-blue">B</span></td></tr>
+                <tr><td>Construtora Viva</td><td>2</td><td>R$ 68k</td><td><span class="badge badge-blue">B</span></td></tr>
+                <tr><td>Direto (sem parceiro)</td><td>9</td><td>R$ 45k</td><td><span class="badge badge-orange">C</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Comissões a Pagar</span></div>
+            <table>
+              <thead><tr><th>Vendedor/Parceiro</th><th>Proj.</th><th>Comissão</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Arq. Marina Souza</td><td>3</td><td style="color:var(--green);font-weight:600">R$ 5.760</td><td><span class="badge badge-green">A pagar</span></td></tr>
+                <tr><td>Lucas Silva (vendedor)</td><td>2</td><td style="color:var(--green);font-weight:600">R$ 1.240</td><td><span class="badge badge-orange">Aguard. quitação</span></td></tr>
+                <tr><td>Studio Casa Nova</td><td>2</td><td style="color:var(--text2);font-weight:600">R$ 2.360</td><td><span class="badge badge-teal">Pago</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div><!-- end vendas -->
+
+    <!-- ===== ESTOQUE ===== -->
+    <div class="module" id="mod-estoque">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'e-painel')">Painel do Estoque</div>
+        <div class="tab" onclick="switchTab(this,'e-movimentacoes')">Movimentações</div>
+        <div class="tab" onclick="switchTab(this,'e-requisicoes')">Requisições</div>
+        <div class="tab" onclick="switchTab(this,'e-alertas')">Alertas de Compra</div>
+      </div>
+
+      <div class="tab-content active" id="e-painel">
+        <div class="grid-4" style="margin-bottom:16px">
+          <div class="metric"><div class="metric-label">Chapas MDF em Estoque</div><div class="metric-value">143</div><div class="metric-sub">~R$ 28.600 em material</div></div>
+          <div class="metric"><div class="metric-label">Fita de Borda</div><div class="metric-value">840<span style="font-size:14px;color:var(--text3)">m</span></div><div class="metric-sub">6 rolos disponíveis</div></div>
+          <div class="metric"><div class="metric-label">Itens em Alerta</div><div class="metric-value" style="color:var(--red)">7</div><div class="metric-sub pulse">Abaixo do mínimo crítico</div></div>
+          <div class="metric"><div class="metric-label">Material Reservado</div><div class="metric-value">38%</div><div class="metric-sub">Comprometido em OPs</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">📦 Itens Críticos e Alertas</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Item</th><th>Categoria</th><th>Estoque Atual</th><th>Mínimo</th><th>Reservado</th><th>Disponível</th><th>Status</th><th>Ação</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>Corrediça Telescópica 450mm</strong></td>
+                  <td>Ferragem — Rometal</td>
+                  <td>12 pares</td>
+                  <td>30 pares</td>
+                  <td>10 pares</td>
+                  <td style="color:var(--red)"><strong>2 pares</strong></td>
+                  <td><span class="badge badge-red">⚠️ Crítico</span></td>
+                  <td><button class="btn btn-primary btn-sm" onclick="openModal('modal-compra')">Gerar Pedido</button></td>
+                </tr>
+                <tr>
+                  <td><strong>MDF 18mm Branco TX 2750x1850</strong></td>
+                  <td>Chapa</td>
+                  <td>18 chapas</td>
+                  <td>20 chapas</td>
+                  <td>15 chapas</td>
+                  <td style="color:var(--orange)"><strong>3 chapas</strong></td>
+                  <td><span class="badge badge-orange">Baixo</span></td>
+                  <td><button class="btn btn-ghost btn-sm">Solicitar</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Dobradiça Häfele 35mm c/amort.</strong></td>
+                  <td>Ferragem — Häfele</td>
+                  <td>48 un</td>
+                  <td>100 un</td>
+                  <td>40 un</td>
+                  <td style="color:var(--orange)"><strong>8 un</strong></td>
+                  <td><span class="badge badge-orange">Baixo</span></td>
+                  <td><button class="btn btn-ghost btn-sm">Solicitar</button></td>
+                </tr>
+                <tr>
+                  <td><strong>MDF 15mm Madeirado Nogal</strong></td>
+                  <td>Chapa</td>
+                  <td>42 chapas</td>
+                  <td>15 chapas</td>
+                  <td>22 chapas</td>
+                  <td style="color:var(--green)"><strong>20 chapas</strong></td>
+                  <td><span class="badge badge-green">OK</span></td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td><strong>Perfil Alumínio Rometal 3m</strong></td>
+                  <td>Alumínio — Rometal</td>
+                  <td>6 barras</td>
+                  <td>10 barras</td>
+                  <td>5 barras</td>
+                  <td style="color:var(--orange)"><strong>1 barra</strong></td>
+                  <td><span class="badge badge-orange">Baixo</span></td>
+                  <td><button class="btn btn-ghost btn-sm">Solicitar</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Cola PVA 1L</strong></td>
+                  <td>Insumo</td>
+                  <td>24 un</td>
+                  <td>10 un</td>
+                  <td>8 un</td>
+                  <td style="color:var(--green)"><strong>16 un</strong></td>
+                  <td><span class="badge badge-green">OK</span></td>
+                  <td>—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="e-movimentacoes" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">Entradas e Saídas</div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost">Importar XML NF</button>
+            <button class="btn btn-primary">+ Entrada Manual</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Data/Hora</th><th>Tipo</th><th>Item</th><th>Qtd</th><th>OP/CC</th><th>Usuário</th><th>Autorização</th></tr></thead>
+              <tbody>
+                <tr><td style="font-family:'DM Mono',monospace;font-size:12px">16/04 09:14</td><td><span class="badge badge-red">Saída</span></td><td>MDF 18mm Branco TX</td><td>3 chapas</td><td>OP-1041</td><td>Marcos (almoxarife)</td><td><span class="badge badge-green">Automática</span></td></tr>
+                <tr><td style="font-family:'DM Mono',monospace;font-size:12px">16/04 08:52</td><td><span class="badge badge-orange">Refugo</span></td><td>MDF 18mm Branco TX</td><td>1 chapa</td><td>OP-1041</td><td>Carlos (operador)</td><td><span class="badge badge-orange">Aprovação gerente</span></td></tr>
+                <tr><td style="font-family:'DM Mono',monospace;font-size:12px">15/04 16:30</td><td><span class="badge badge-green">Entrada</span></td><td>Dobradiça Häfele 35mm</td><td>200 un</td><td>NF 004821</td><td>Sistema (XML)</td><td>—</td></tr>
+                <tr><td style="font-family:'DM Mono',monospace;font-size:12px">15/04 14:10</td><td><span class="badge badge-red">Saída</span></td><td>Corrediça Telescópica 450mm</td><td>8 pares</td><td>OP-1039</td><td>Marcos (almoxarife)</td><td><span class="badge badge-green">Automática</span></td></tr>
+                <tr><td style="font-family:'DM Mono',monospace;font-size:12px">15/04 11:20</td><td><span class="badge badge-teal">Devolução</span></td><td>Parafuso 3x15 (sobra)</td><td>1 caixa</td><td>OP-1038</td><td>João (montador)</td><td><span class="badge badge-green">Automática</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="e-requisicoes" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">Requisições Pendentes de Aprovação</div></div>
+          <div class="badge badge-orange">3 aguardando aprovação manual</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="card-sm" style="border-left:3px solid var(--orange)">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div style="font-size:14px;font-weight:600">Solicitação: +1 chapa MDF 18mm Branco TX</div>
+                <div style="font-size:12px;color:var(--text3);margin-top:4px">OP-1041 · Operador: Carlos · Motivo: Erro de corte (lascou na serra)</div>
+                <div style="font-size:12px;color:var(--orange);margin-top:4px">⚠️ Fora da lista de materiais prevista — gera indicador de refugo</div>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-primary btn-sm">Aprovar</button>
+                <button class="btn btn-ghost btn-sm">Rejeitar</button>
+              </div>
+            </div>
+          </div>
+          <div class="card-sm" style="border-left:3px solid var(--orange)">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div style="font-size:14px;font-weight:600">Solicitação: 2 pares corrediça 350mm (substituição)</div>
+                <div style="font-size:12px;color:var(--text3);margin-top:4px">OP-1040 · Operador: Pedro · Motivo: Peças não especificadas no projeto</div>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-primary btn-sm">Aprovar</button>
+                <button class="btn btn-ghost btn-sm">Rejeitar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="e-alertas" style="display:none">
+        <div class="section-title" style="margin-bottom:16px">Sugestões de Compra Automáticas</div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">🛒 Itens a Comprar</span></div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="padding:12px;background:rgba(255,92,92,0.06);border:1px solid rgba(255,92,92,0.15);border-radius:8px">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div><div style="font-weight:600;font-size:13px">Corrediça Telescópica 450mm</div><div style="font-size:12px;color:var(--text3)">Rometal · Sugestão: 50 pares · Est.atual: 12</div></div>
+                  <button class="btn btn-primary btn-sm">Comprar</button>
+                </div>
+              </div>
+              <div style="padding:12px;background:rgba(255,140,66,0.06);border:1px solid rgba(255,140,66,0.15);border-radius:8px">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div><div style="font-weight:600;font-size:13px">MDF 18mm Branco TX</div><div style="font-size:12px;color:var(--text3)">Sugestão: 30 chapas · Est.atual: 18</div></div>
+                  <button class="btn btn-ghost btn-sm">Comprar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">📊 Consumo Médio Semanal</span></div>
+            <table>
+              <thead><tr><th>Item</th><th>Cons./sem</th><th>Dias estoque</th></tr></thead>
+              <tbody>
+                <tr><td>MDF 18mm Branco TX</td><td>8 chapas</td><td style="color:var(--orange)"><strong>12 dias</strong></td></tr>
+                <tr><td>Corrediças 450mm</td><td>15 pares</td><td style="color:var(--red)"><strong>4 dias</strong></td></tr>
+                <tr><td>Fita de Borda 22mm</td><td>80m</td><td style="color:var(--green)">74 dias</td></tr>
+                <tr><td>Dobradiça Häfele</td><td>20 un</td><td style="color:var(--orange)">16 dias</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div><!-- end estoque -->
+
+    <!-- ===== PRODUÇÃO ===== -->
+    <div class="module" id="mod-producao">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'p-kanban')">Kanban de OPs</div>
+        <div class="tab" onclick="switchTab(this,'p-ops')">Ordens de Produção</div>
+        <div class="tab" onclick="switchTab(this,'p-corte')">Plano de Corte</div>
+        <div class="tab" onclick="switchTab(this,'p-expedicao')">Expedição</div>
+        <div class="tab" onclick="switchTab(this,'p-qualidade')">Qualidade</div>
+      </div>
+
+      <div class="tab-content active" id="p-kanban">
+        <div class="section-header">
+          <div><div class="section-title">Kanban de Produção — Chão de Fábrica</div></div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="badge badge-red">2 OPs atrasadas</span>
+            <button class="btn btn-primary" onclick="openModal('modal-nova-op')">+ Nova OP</button>
+          </div>
+        </div>
+        <div class="kanban">
+          <div class="kanban-col">
+            <div class="kanban-header"><span class="kanban-title">✂️ Corte</span><span class="kanban-count">10</span></div>
+            <div class="kanban-card"><div class="kanban-card-title">OP-1044 · Família Cruz</div><div class="kanban-card-sub">Cozinha · 42 peças</div><div style="margin-top:6px"><div class="progress-bar"><div class="progress-fill" style="width:20%;background:var(--blue)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:2px">20% concluído</div></div></div>
+            <div class="kanban-card"><div class="kanban-card-title">OP-1043 · Beatriz Sousa</div><div class="kanban-card-sub">Closet · 28 peças</div><div style="margin-top:6px"><div class="progress-bar"><div class="progress-fill" style="width:60%;background:var(--blue)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:2px">60% concluído</div></div></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-header"><span class="kanban-title">📐 Coladeira</span><span class="kanban-count" style="background:rgba(255,140,66,0.2);color:var(--orange)">25</span></div>
+            <div class="alert alert-warning" style="margin-bottom:8px;padding:8px 10px;font-size:11.5px">⚠️ Gargalo — fila alta!</div>
+            <div class="kanban-card" style="border-left:3px solid var(--red)"><div class="kanban-card-title">OP-1041 · Kathiuscia ⚠️</div><div class="kanban-card-sub">ATRASADA · 2 dias</div><div style="margin-top:6px"><span class="badge badge-red">Prioridade máxima</span></div></div>
+            <div class="kanban-card"><div class="kanban-card-title">OP-1042 · Rodrigues</div><div class="kanban-card-sub">Sala de jantar · 38 peças</div></div>
+            <div class="kanban-card"><div class="kanban-card-title">OP-1040 · Studio Lima</div><div class="kanban-card-sub">3 ambientes · 84 peças</div></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-header"><span class="kanban-title">🔧 CNC/Furação</span><span class="kanban-count">8</span></div>
+            <div class="kanban-card"><div class="kanban-card-title">OP-1039 · Eduardo</div><div class="kanban-card-sub">Cozinha americana · 35 peças</div><div style="margin-top:6px"><div class="progress-bar"><div class="progress-fill" style="width:85%;background:var(--purple)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:2px">85% concluído</div></div></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-header"><span class="kanban-title">🔨 Pré-mont.</span><span class="kanban-count">6</span></div>
+            <div class="kanban-card"><div class="kanban-card-title">OP-1038 · Ana Cristina</div><div class="kanban-card-sub">Suíte · 52 peças</div><div style="margin-top:6px"><span class="badge badge-blue">Revisão OK</span></div></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-header"><span class="kanban-title">📦 Embalagem</span><span class="kanban-count">5</span></div>
+            <div class="kanban-card" style="border-left:3px solid var(--green)"><div class="kanban-card-title">OP-1037 · Marcela e Bruno</div><div class="kanban-card-sub">Kit completo montado</div><div style="margin-top:6px"><span class="badge badge-green">Pronto para expedição</span></div></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-header"><span class="kanban-title">🚚 Expedido</span><span class="kanban-count">12</span></div>
+            <div class="kanban-card" style="opacity:0.6"><div class="kanban-card-title">OP-1036 · Família Silva</div><div class="kanban-card-sub">Expedido em 12/04</div><div style="margin-top:6px"><span class="badge badge-teal">Em montagem</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="p-ops" style="display:none">
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>OP</th><th>Cliente</th><th>Ambiente</th><th>Peças</th><th>Início</th><th>Prazo</th><th>Fase Atual</th><th>Progresso</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><span style="font-family:'DM Mono',monospace;font-size:12px">OP-1041</span></td>
+                  <td><strong>Kathiuscia Rabelo</strong></td>
+                  <td>Coz+Sala+2Qts</td>
+                  <td>186 peças</td>
+                  <td>02/04</td>
+                  <td style="color:var(--red)"><strong>12/04 ⚠️</strong></td>
+                  <td>Coladeira</td>
+                  <td>
+                    <div class="progress-bar" style="width:120px"><div class="progress-fill" style="width:45%;background:var(--orange)"></div></div>
+                    <div style="font-size:10px;color:var(--text3);margin-top:1px">45%</div>
+                  </td>
+                  <td><span class="badge badge-red">Atrasada</span></td>
+                </tr>
+                <tr>
+                  <td><span style="font-family:'DM Mono',monospace;font-size:12px">OP-1039</span></td>
+                  <td><strong>Eduardo Costa</strong></td>
+                  <td>Cozinha</td>
+                  <td>35 peças</td>
+                  <td>05/04</td>
+                  <td>19/04</td>
+                  <td>CNC</td>
+                  <td>
+                    <div class="progress-bar" style="width:120px"><div class="progress-fill" style="width:85%;background:var(--green)"></div></div>
+                    <div style="font-size:10px;color:var(--text3);margin-top:1px">85%</div>
+                  </td>
+                  <td><span class="badge badge-green">No prazo</span></td>
+                </tr>
+                <tr>
+                  <td><span style="font-family:'DM Mono',monospace;font-size:12px">OP-1037</span></td>
+                  <td><strong>Marcela e Bruno</strong></td>
+                  <td>Suite completa</td>
+                  <td>64 peças</td>
+                  <td>28/03</td>
+                  <td>18/04</td>
+                  <td>Embalagem</td>
+                  <td>
+                    <div class="progress-bar" style="width:120px"><div class="progress-fill" style="width:95%;background:var(--green)"></div></div>
+                    <div style="font-size:10px;color:var(--text3);margin-top:1px">95%</div>
+                  </td>
+                  <td><span class="badge badge-teal">Quase pronto</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="p-corte" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">Plano de Corte — Otimização de Chapas</div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost">Importar Promob/DinaBox</button>
+            <button class="btn btn-primary">Otimizar Corte</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Chapa 01 — MDF 18mm Branco TX (OP-1041)</span></div>
+            <div style="background:var(--bg4);border-radius:8px;padding:16px;font-family:'DM Mono',monospace;font-size:11px;line-height:1.8;color:var(--text2)">
+              <div>Chapa: 2750 × 1850mm</div>
+              <div>Aproveitamento: <span style="color:var(--green)">94.2%</span></div>
+              <div>Refugo: <span style="color:var(--orange)">5.8% (~19.500cm²)</span></div>
+              <div>——————————————</div>
+              <div>Peça 01: Lateral Esq. Armário · 680×2200mm</div>
+              <div>Peça 02: Lateral Dir. Armário · 680×2200mm</div>
+              <div>Peça 03: Tampo Superior · 800×580mm</div>
+              <div>Peça 04: Prateleira A · 780×350mm ×3</div>
+              <div>Peça 05: Fundo · 780×2200mm</div>
+              <div>——————————————</div>
+              <div>Fita borda: <span style="color:var(--teal)">Lados: ↑ ↓ ← →</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Eficiência do Plano</span></div>
+            <div class="grid-2">
+              <div class="metric"><div class="metric-label">Chapas Necessárias</div><div class="metric-value">12</div><div class="metric-sub">Para OP-1041</div></div>
+              <div class="metric"><div class="metric-label">Aproveitamento</div><div class="metric-value" style="color:var(--green)">94%</div><div class="metric-sub">Média do plano</div></div>
+            </div>
+            <div style="margin-top:12px" class="alert alert-success">
+              ✅ Agrupamento com OP-1043 economizou 2 chapas neste plano.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="p-expedicao" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">Expedição e Romaneio de Carga</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">OP-1037 · Marcela e Bruno — Checklist de Expedição</span><span class="badge badge-teal">Pronto para expedir</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px"><div class="toggle on"></div><span>6 volumes MDF embalados e etiquetados</span></div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px"><div class="toggle on"></div><span>Kit corrediças Rometal — 8 pares (OP-1037-K)</span></div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px"><div class="toggle on"></div><span>Kit dobradiças Häfele — 24 un (OP-1037-K)</span></div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px"><div class="toggle on"></div><span>Perfis alumínio Rometal — 4 barras</span></div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px"><div class="toggle" onclick="this.classList.toggle('on')"></div><span>Assinatura do Termo de Liberação pelo responsável</span></div>
+            <div class="divider"></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary">Gerar Termo de Liberação</button>
+              <button class="btn btn-ghost">Gerar Romaneio PDF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="p-qualidade" style="display:none">
+        <div class="grid-3" style="margin-bottom:16px">
+          <div class="metric"><div class="metric-label">Índice de Refugo</div><div class="metric-value" style="color:var(--orange)">3.2%</div><div class="metric-sub">Meta: &lt; 2%</div></div>
+          <div class="metric"><div class="metric-label">Retrabalhos esta semana</div><div class="metric-value">7</div><div class="metric-sub">3 lascas, 4 erros de medida</div></div>
+          <div class="metric"><div class="metric-label">Dias sem incidentes</div><div class="metric-value" style="color:var(--green)">14</div><div class="metric-sub">Última ocorrência: 02/04</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Refugos por Causa</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Lasca na serra seccionadora</span><span style="color:var(--orange)">43%</span></div><div class="progress-bar"><div class="progress-fill" style="width:43%;background:var(--orange)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Erro de medida / corte</span><span style="color:var(--red)">35%</span></div><div class="progress-bar"><div class="progress-fill" style="width:35%;background:var(--red)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Defeito no material</span><span style="color:var(--blue)">14%</span></div><div class="progress-bar"><div class="progress-fill" style="width:14%;background:var(--blue)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Outros</span><span style="color:var(--text3)">8%</span></div><div class="progress-bar"><div class="progress-fill" style="width:8%;background:var(--bg4)"></div></div></div>
+          </div>
+          <div class="alert alert-info" style="margin-top:12px">💡 A seccionadora principal requer calibração — responsável por 43% dos refugos esta semana.</div>
+        </div>
+      </div>
+    </div><!-- end producao -->
+
+    <!-- ===== RH ===== -->
+    <div class="module" id="mod-rh">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'rh-pessoas')">Colaboradores</div>
+        <div class="tab" onclick="switchTab(this,'rh-ponto')">Ponto e Jornada</div>
+        <div class="tab" onclick="switchTab(this,'rh-sst')">SST — Saúde e Segurança</div>
+        <div class="tab" onclick="switchTab(this,'rh-remuneracao')">Remuneração</div>
+        <div class="tab" onclick="switchTab(this,'rh-kpis')">KPIs de RH</div>
+      </div>
+
+      <div class="tab-content active" id="rh-pessoas">
+        <div class="section-header">
+          <div><div class="section-title">Gestão de Colaboradores</div></div>
+          <button class="btn btn-primary" onclick="openModal('modal-novo-func')">+ Admitir Colaborador</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nome</th><th>Cargo</th><th>Perfil</th><th>Habilidades</th><th>Situação</th><th>ASO</th><th>Ações</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>Luiz Ferreira</strong></td>
+                  <td>Montador Externo Sênior</td>
+                  <td><span class="badge badge-teal">Externo</span></td>
+                  <td><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="chip">Medição</span><span class="chip">Montagem</span><span class="chip">CNH B</span></div></td>
+                  <td><span class="badge badge-green">Ativo</span></td>
+                  <td><span class="badge badge-green">Válido até 10/2025</span></td>
+                  <td><button class="act-btn">Ver prontuário</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Carlos Eduardo</strong></td>
+                  <td>Operador de Seccionadora</td>
+                  <td><span class="badge badge-blue">Fábrica</span></td>
+                  <td><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="chip">Seccionadora</span><span class="chip">CNC</span></div></td>
+                  <td><span class="badge badge-green">Ativo</span></td>
+                  <td><span class="badge badge-orange">Vence em 30 dias</span></td>
+                  <td><button class="act-btn">Ver prontuário</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Marcos Lima</strong></td>
+                  <td>Almoxarife</td>
+                  <td><span class="badge badge-blue">Fábrica</span></td>
+                  <td><div style="display:flex;gap:4px"><span class="chip">Estoque</span><span class="chip">Leitor QR</span></div></td>
+                  <td><span class="badge badge-green">Ativo</span></td>
+                  <td><span class="badge badge-green">Válido até 08/2025</span></td>
+                  <td><button class="act-btn">Ver prontuário</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Lucas Silva</strong></td>
+                  <td>Vendedor / Projetista</td>
+                  <td><span class="badge badge-purple">Vendas</span></td>
+                  <td><div style="display:flex;gap:4px"><span class="chip">Promob</span><span class="chip">Vendas</span></div></td>
+                  <td><span class="badge badge-green">Ativo</span></td>
+                  <td><span class="badge badge-green">Válido até 03/2026</span></td>
+                  <td><button class="act-btn">Ver prontuário</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Pedro Mendes</strong></td>
+                  <td>Operador Coladeira</td>
+                  <td><span class="badge badge-blue">Fábrica</span></td>
+                  <td><div style="display:flex;gap:4px"><span class="chip">Coladeira</span></div></td>
+                  <td><span class="badge badge-green">Ativo</span></td>
+                  <td><span class="badge badge-green">Válido até 05/2025</span></td>
+                  <td><button class="act-btn">Ver prontuário</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="rh-ponto" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">Controle de Ponto — Hoje 16/04/2024</div></div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Colaborador</th><th>Entrada</th><th>Saída Almoço</th><th>Retorno</th><th>Saída</th><th>Horas</th><th>H.Extra</th><th>GPS</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Luiz Ferreira</strong></td><td>08:02</td><td>12:15</td><td>13:15</td><td>—</td><td><span style="color:var(--blue)">5h30 (parcial)</span></td><td>—</td><td><span class="badge badge-green">📍 Checked in obra Eduardo</span></td></tr>
+                <tr><td><strong>Carlos Eduardo</strong></td><td>07:58</td><td>12:00</td><td>13:00</td><td>—</td><td><span style="color:var(--blue)">5h02 (parcial)</span></td><td>—</td><td>—</td></tr>
+                <tr><td><strong>Marcos Lima</strong></td><td>08:00</td><td>12:05</td><td>13:05</td><td>—</td><td><span style="color:var(--blue)">4h55 (parcial)</span></td><td>—</td><td>—</td></tr>
+                <tr><td><strong>Pedro Mendes</strong></td><td>07:55</td><td>11:55</td><td>12:55</td><td>—</td><td><span style="color:var(--blue)">5h00 (parcial)</span></td><td>—</td><td>—</td></tr>
+                <tr style="opacity:0.5"><td><strong>Lucas Silva</strong></td><td colspan="7" style="color:var(--text3)">Visita externa — Eduardo Costa (10h) · Fernanda Alves (14h)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:16px">
+          <div class="card-sm">
+            <div style="font-size:13px;font-weight:600;margin-bottom:10px">Banco de Horas — Abril/2024</div>
+            <div style="font-size:13px;color:var(--text2);display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;justify-content:space-between"><span>Carlos Eduardo</span><span style="color:var(--orange)">+4h30 HE</span></div>
+              <div style="display:flex;justify-content:space-between"><span>Pedro Mendes</span><span style="color:var(--orange)">+2h00 HE</span></div>
+              <div style="display:flex;justify-content:space-between"><span>Marcos Lima</span><span style="color:var(--text3)">Zerado</span></div>
+            </div>
+          </div>
+          <div class="card-sm">
+            <div style="font-size:13px;font-weight:600;margin-bottom:10px">Absenteísmo — Abril/2024</div>
+            <div style="font-size:13px;color:var(--text2);display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;justify-content:space-between"><span>Total de faltas</span><span style="color:var(--red)">3 faltas (2 justif.)</span></div>
+              <div style="display:flex;justify-content:space-between"><span>Taxa absenteísmo</span><span style="color:var(--orange)">2.1%</span></div>
+              <div style="display:flex;justify-content:space-between"><span>Meta</span><span style="color:var(--green)">&lt; 3%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="rh-sst" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">Saúde e Segurança do Trabalho</div></div>
+          <button class="btn btn-primary">+ Registrar Ocorrência</button>
+        </div>
+        <div class="alert alert-info" style="margin-bottom:16px">
+          📅 <strong>Lembrete Automático:</strong> Renovação geral de documentação de EPIs e ASOs programada para <strong>01/07/2024</strong> — 76 dias restantes.
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">🦺 Controle de EPIs</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Colaborador</th><th>EPI</th><th>Entrega</th><th>Validade</th><th>Assinatura</th></tr></thead>
+                <tbody>
+                  <tr><td>Carlos Eduardo</td><td>Protetor auricular + óculos + botina</td><td>10/01/2024</td><td><span class="badge badge-orange">10/07/2024</span></td><td><span class="badge badge-green">Digital ✓</span></td></tr>
+                  <tr><td>Pedro Mendes</td><td>Protetor auricular + máscara pó</td><td>10/01/2024</td><td><span class="badge badge-green">10/10/2024</span></td><td><span class="badge badge-green">Digital ✓</span></td></tr>
+                  <tr><td>Marcos Lima</td><td>Botina de segurança + luvas</td><td>10/01/2024</td><td><span class="badge badge-green">10/01/2025</span></td><td><span class="badge badge-green">Digital ✓</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">📊 Indicadores SST</span></div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div class="metric"><div class="metric-label">Dias sem incidente</div><div class="metric-value" style="color:var(--green)">14</div></div>
+              <div style="display:flex;flex-direction:column;gap:6px;font-size:13px">
+                <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">Treinamento CNC (Carlos)</span><span style="color:var(--orange)">Vence em 10 dias</span></div>
+                <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">CIPA — próxima reunião</span><span style="color:var(--blue)">25/04/2024</span></div>
+                <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">Ocorrências no mês</span><span style="color:var(--green)">0 acidentes · 1 quase-acidente</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="rh-remuneracao" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">Pré-espelho da Folha — Abril/2024</div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost">Exportar para Contabilidade</button>
+            <button class="btn btn-primary">Fechar Folha</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Colaborador</th><th>Salário Base</th><th>H. Extras</th><th>Comissão</th><th>Descontos</th><th>Líquido</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Luiz Ferreira</strong></td><td>R$ 3.200</td><td>R$ 180</td><td>R$ 480</td><td>R$ 320</td><td style="color:var(--green);font-weight:600">R$ 3.540</td><td><span class="badge badge-orange">Pendente</span></td></tr>
+                <tr><td><strong>Carlos Eduardo</strong></td><td>R$ 2.800</td><td>R$ 210</td><td>—</td><td>R$ 280</td><td style="color:var(--green);font-weight:600">R$ 2.730</td><td><span class="badge badge-orange">Pendente</span></td></tr>
+                <tr><td><strong>Marcos Lima</strong></td><td>R$ 2.500</td><td>—</td><td>—</td><td>R$ 250</td><td style="color:var(--green);font-weight:600">R$ 2.250</td><td><span class="badge badge-orange">Pendente</span></td></tr>
+                <tr><td><strong>Lucas Silva</strong></td><td>R$ 2.000</td><td>—</td><td>R$ 1.240</td><td>R$ 200</td><td style="color:var(--green);font-weight:600">R$ 3.040</td><td><span class="badge badge-orange">Pendente</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="divider"></div>
+          <div style="display:flex;justify-content:flex-end;gap:20px;font-size:14px">
+            <span style="color:var(--text3)">Total Bruto: <strong style="color:var(--text)">R$ 11.500</strong></span>
+            <span style="color:var(--text3)">Total Líquido: <strong style="color:var(--green)">R$ 11.560</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="rh-kpis" style="display:none">
+        <div class="grid-4">
+          <div class="metric"><div class="metric-label">Absenteísmo</div><div class="metric-value">2.1%</div><div class="metric-sub">Meta: &lt;3%</div></div>
+          <div class="metric"><div class="metric-label">Turnover 12 meses</div><div class="metric-value" style="color:var(--green)">0%</div><div class="metric-sub">Equipe estável</div></div>
+          <div class="metric"><div class="metric-label">Custo MO/Projeto</div><div class="metric-value">R$ 4,2k</div><div class="metric-sub">Médio por OP</div></div>
+          <div class="metric"><div class="metric-label">Acidentes no Ano</div><div class="metric-value" style="color:var(--green)">0</div><div class="metric-sub">14 dias sem ocorrência</div></div>
+        </div>
+      </div>
+    </div><!-- end rh -->
+
+    <!-- ===== VEÍCULOS ===== -->
+    <div class="module" id="mod-veiculos">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'v2-frota')">Frota</div>
+        <div class="tab" onclick="switchTab(this,'v2-manutencao')">Manutenção</div>
+        <div class="tab" onclick="switchTab(this,'v2-viagens')">Diário de Bordo</div>
+        <div class="tab" onclick="switchTab(this,'v2-abastecimento')">Abastecimentos</div>
+        <div class="tab" onclick="switchTab(this,'v2-kpis2')">KPIs da Frota</div>
+      </div>
+
+      <div class="tab-content active" id="v2-frota">
+        <div class="section-header">
+          <div><div class="section-title">Gestão da Frota</div></div>
+          <button class="btn btn-primary">+ Adicionar Veículo</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+              <div>
+                <div style="font-size:16px;font-weight:600">🚛 VW Delivery 9.170</div>
+                <div style="font-size:12px;color:var(--text3)">Placa: BRA-2A24 · 2021 · Caminhão entregas</div>
+              </div>
+              <span class="badge badge-green">Disponível</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+              <div><div style="font-size:11px;color:var(--text3)">KM atual</div><div style="font-size:18px;font-weight:600;font-family:'DM Mono',monospace">89.420</div></div>
+              <div><div style="font-size:11px;color:var(--text3)">KM desde última troca óleo</div><div style="font-size:18px;font-weight:600;font-family:'DM Mono',monospace;color:var(--orange)">9.820</div></div>
+              <div><div style="font-size:11px;color:var(--text3)">Seguro vence</div><div style="font-size:14px;font-weight:500;color:var(--green)">15/08/2024</div></div>
+              <div><div style="font-size:11px;color:var(--text3)">Licenciamento</div><div style="font-size:14px;font-weight:500;color:var(--green)">30/11/2024</div></div>
+            </div>
+            <div class="alert alert-warning" style="padding:8px 10px;font-size:12px">⚠️ Atingiu 9.820km desde última troca de óleo. Próxima troca recomendada em 180km!</div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+              <div>
+                <div style="font-size:16px;font-weight:600">🚗 VW Polo 1.0</div>
+                <div style="font-size:12px;color:var(--text3)">Placa: DAF-5C87 · 2022 · Visitas técnicas</div>
+              </div>
+              <span class="badge badge-blue">Em uso — Luiz</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+              <div><div style="font-size:11px;color:var(--text3)">KM atual</div><div style="font-size:18px;font-weight:600;font-family:'DM Mono',monospace">34.210</div></div>
+              <div><div style="font-size:11px;color:var(--text3)">KM desde última troca óleo</div><div style="font-size:18px;font-weight:600;font-family:'DM Mono',monospace;color:var(--green)">3.210</div></div>
+              <div><div style="font-size:11px;color:var(--text3)">Seguro vence</div><div style="font-size:14px;font-weight:500;color:var(--blue)">22/03/2025</div></div>
+              <div><div style="font-size:11px;color:var(--text3)">IPVA</div><div style="font-size:14px;font-weight:500;color:var(--green)">Quitado 2024</div></div>
+            </div>
+            <div class="alert alert-info" style="padding:8px 10px;font-size:12px">📍 Em rota — Medição Eduardo Costa desde 09h15. GPS ativo.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="v2-manutencao" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">Plano de Manutenção</div></div>
+          <button class="btn btn-primary">+ Registrar Manutenção</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Veículo</th><th>Tipo</th><th>Serviço</th><th>KM/Data gatilho</th><th>Situação</th><th>Custo</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>VW Delivery 9.170</td>
+                  <td><span class="badge badge-orange">Preventiva</span></td>
+                  <td>Troca de óleo + filtros</td>
+                  <td style="color:var(--orange)"><strong>90.000km (a 580km)</strong></td>
+                  <td><span class="badge badge-orange pulse">Urgente</span></td>
+                  <td>R$ 380</td>
+                </tr>
+                <tr>
+                  <td>VW Delivery 9.170</td>
+                  <td><span class="badge badge-blue">Preventiva</span></td>
+                  <td>Revisão de freios</td>
+                  <td>100.000km</td>
+                  <td><span class="badge badge-blue">Programada</span></td>
+                  <td>R$ 580</td>
+                </tr>
+                <tr>
+                  <td>VW Polo 1.0</td>
+                  <td><span class="badge badge-green">Preventiva</span></td>
+                  <td>Troca de óleo</td>
+                  <td>37.500km</td>
+                  <td><span class="badge badge-green">No prazo</span></td>
+                  <td>R$ 220</td>
+                </tr>
+                <tr>
+                  <td>VW Delivery 9.170</td>
+                  <td><span class="badge badge-red">Corretiva</span></td>
+                  <td>Reparo freio traseiro esq.</td>
+                  <td>03/02/2024</td>
+                  <td><span class="badge badge-teal">Concluída</span></td>
+                  <td>R$ 840</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="v2-viagens" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">Diário de Bordo Digital</div></div>
+          <button class="btn btn-primary" onclick="openModal('modal-viagem')">+ Iniciar Viagem</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Data</th><th>Veículo</th><th>Condutor</th><th>Destino</th><th>Objetivo</th><th>KM Perc.</th><th>GPS</th></tr></thead>
+              <tbody>
+                <tr style="background:rgba(232,197,71,0.04)">
+                  <td><strong>16/04 09:15</strong><br><span style="font-size:11px;color:var(--accent)">Em andamento</span></td>
+                  <td>VW Polo</td>
+                  <td>Luiz Ferreira</td>
+                  <td>Rua das Flores, 240</td>
+                  <td>Medição técnica — Eduardo Costa</td>
+                  <td><span style="font-family:'DM Mono',monospace;font-size:12px">—</span></td>
+                  <td><span class="badge badge-green">📍 Ao vivo</span></td>
+                </tr>
+                <tr>
+                  <td>15/04</td>
+                  <td>VW Delivery</td>
+                  <td>Luiz Ferreira</td>
+                  <td>Quadra 506 Norte</td>
+                  <td>Entrega OP-1036 — Família Silva</td>
+                  <td><span style="font-family:'DM Mono',monospace;font-size:12px">42 km</span></td>
+                  <td><span class="badge badge-teal">Registrado</span></td>
+                </tr>
+                <tr>
+                  <td>14/04</td>
+                  <td>VW Polo</td>
+                  <td>Lucas Silva</td>
+                  <td>Setor Marista</td>
+                  <td>Visita comercial — Construtora Viva</td>
+                  <td><span style="font-family:'DM Mono',monospace;font-size:12px">28 km</span></td>
+                  <td><span class="badge badge-teal">Registrado</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="v2-abastecimento" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">Abastecimentos e Despesas</div></div>
+          <button class="btn btn-primary">+ Registrar Abastecimento</button>
+        </div>
+        <div class="grid-3" style="margin-bottom:16px">
+          <div class="metric"><div class="metric-label">Gasto este mês</div><div class="metric-value">R$ 1.840</div><div class="metric-sub">Combustível total</div></div>
+          <div class="metric"><div class="metric-label">VW Delivery — consumo</div><div class="metric-value">8,4<span style="font-size:14px;color:var(--text3)">km/L</span></div></div>
+          <div class="metric"><div class="metric-label">VW Polo — consumo</div><div class="metric-value">13,8<span style="font-size:14px;color:var(--text3)">km/L</span></div></div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Data</th><th>Veículo</th><th>KM odo.</th><th>Litros</th><th>Valor</th><th>Custo/L</th><th>Km/L</th></tr></thead>
+              <tbody>
+                <tr><td>15/04</td><td>VW Delivery</td><td>89.420</td><td>60L</td><td>R$ 342</td><td>R$ 5,70</td><td>8,2 km/L</td></tr>
+                <tr><td>14/04</td><td>VW Polo</td><td>34.100</td><td>40L</td><td>R$ 228</td><td>R$ 5,70</td><td>13,8 km/L</td></tr>
+                <tr><td>10/04</td><td>VW Delivery</td><td>88.850</td><td>58L</td><td>R$ 330</td><td>R$ 5,69</td><td>8,6 km/L</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="v2-kpis2" style="display:none">
+        <div class="grid-4">
+          <div class="metric"><div class="metric-label">Custo/km — Delivery</div><div class="metric-value">R$ 1,82</div><div class="metric-sub">Combustível + manutenção</div></div>
+          <div class="metric"><div class="metric-label">Custo/km — Polo</div><div class="metric-value">R$ 0,84</div><div class="metric-sub">Combustível + manutenção</div></div>
+          <div class="metric"><div class="metric-label">KM rodados no mês</div><div class="metric-value">1.840</div><div class="metric-sub">Total da frota</div></div>
+          <div class="metric"><div class="metric-label">Taxa de ocupação</div><div class="metric-value" style="color:var(--orange)">62%</div><div class="metric-sub">Meta: 80%</div></div>
+        </div>
+      </div>
+    </div><!-- end veiculos -->
+
+    <!-- ===== FINANCEIRO ===== -->
+    <div class="module" id="mod-financeiro">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'f-receber')">Contas a Receber</div>
+        <div class="tab" onclick="switchTab(this,'f-pagar')">Contas a Pagar</div>
+        <div class="tab" onclick="switchTab(this,'f-fluxo')">Fluxo de Caixa</div>
+        <div class="tab" onclick="switchTab(this,'f-dre')">DRE por Projeto</div>
+        <div class="tab" onclick="switchTab(this,'f-fiscal')">Fiscal e NF-e</div>
+      </div>
+
+      <div class="tab-content active" id="f-receber">
+        <div class="section-header">
+          <div><div class="section-title">Contas a Receber</div></div>
+          <button class="btn btn-primary">+ Novo Lançamento</button>
+        </div>
+        <div class="grid-4" style="margin-bottom:16px">
+          <div class="metric"><div class="metric-label">A Receber (30d)</div><div class="metric-value" style="color:var(--green)">R$ 142k</div></div>
+          <div class="metric"><div class="metric-label">Vencendo hoje</div><div class="metric-value" style="color:var(--orange)">R$ 12,4k</div></div>
+          <div class="metric"><div class="metric-label">Inadimplência</div><div class="metric-value" style="color:var(--red)">R$ 18,4k</div><div class="metric-sub pulse">Ação necessária</div></div>
+          <div class="metric"><div class="metric-label">Recebido no mês</div><div class="metric-value">R$ 284k</div></div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Cliente</th><th>OP/Ref.</th><th>Marco</th><th>Valor</th><th>Vencimento</th><th>Situação</th><th>Ação</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>Kathiuscia Rabelo</strong></td>
+                  <td>OP-1041</td>
+                  <td>40% — Assinatura</td>
+                  <td style="font-weight:600">R$ 27.360</td>
+                  <td style="color:var(--green)">02/04 — Recebido</td>
+                  <td><span class="badge badge-teal">Pago</span></td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td><strong>Kathiuscia Rabelo</strong></td>
+                  <td>OP-1041</td>
+                  <td>40% — Expedição</td>
+                  <td style="font-weight:600">R$ 27.360</td>
+                  <td style="color:var(--orange)">Liberação após expedição</td>
+                  <td><span class="badge badge-orange">Aguard. OP</span></td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td><strong>Marcela e Bruno</strong></td>
+                  <td>OP-1037</td>
+                  <td>40% — Expedição</td>
+                  <td style="font-weight:600">R$ 12.480</td>
+                  <td style="color:var(--accent)">Liberar agora</td>
+                  <td><span class="badge badge-accent">Liberar cobrança</span></td>
+                  <td><button class="btn btn-primary btn-sm">Gerar PIX/Boleto</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Família Rodrigues</strong></td>
+                  <td>ORC-108</td>
+                  <td>Parcela 2/3</td>
+                  <td style="font-weight:600;color:var(--red)">R$ 8.400</td>
+                  <td style="color:var(--red)"><strong>01/04 — Vencida (15d) ⚠️</strong></td>
+                  <td><span class="badge badge-red">Inadimplente</span></td>
+                  <td><button class="btn btn-ghost btn-sm">Régua cobrança</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Eduardo Costa</strong></td>
+                  <td>ORC-112</td>
+                  <td>50% — Assinatura</td>
+                  <td style="font-weight:600">R$ 12.400</td>
+                  <td>22/04</td>
+                  <td><span class="badge badge-blue">A vencer</span></td>
+                  <td>—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="f-pagar" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">Contas a Pagar</div></div>
+          <button class="btn btn-primary">+ Lançar Despesa</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fornecedor/Desc.</th><th>Categoria</th><th>Valor</th><th>Vencimento</th><th>Status</th><th>Aprovação</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>Madeireira Central — Chapas MDF</strong></td>
+                  <td>Matéria-Prima</td>
+                  <td style="font-weight:600">R$ 8.400</td>
+                  <td style="color:var(--orange)"><strong>18/04</strong></td>
+                  <td><span class="badge badge-orange">A pagar</span></td>
+                  <td><button class="btn btn-primary btn-sm">Aprovar Pagamento</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Rometal — Perfis alumínio</strong></td>
+                  <td>Ferragem</td>
+                  <td style="font-weight:600">R$ 3.200</td>
+                  <td>20/04</td>
+                  <td><span class="badge badge-blue">A vencer</span></td>
+                  <td><button class="btn btn-ghost btn-sm">Aprovar</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Folha de Pagamento — Abril</strong></td>
+                  <td>RH</td>
+                  <td style="font-weight:600">R$ 11.560</td>
+                  <td>30/04</td>
+                  <td><span class="badge badge-blue">A vencer</span></td>
+                  <td><span class="badge badge-teal">Pré-aprovado</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Aluguel da Marcenaria</strong></td>
+                  <td>Fixo</td>
+                  <td style="font-weight:600">R$ 4.800</td>
+                  <td>05/05</td>
+                  <td><span class="badge badge-blue">Recorrente</span></td>
+                  <td><span class="badge badge-teal">Auto-aprovado</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Licença Promob + DinaBox</strong></td>
+                  <td>Software</td>
+                  <td style="font-weight:600">R$ 890</td>
+                  <td>01/05</td>
+                  <td><span class="badge badge-blue">Recorrente</span></td>
+                  <td><span class="badge badge-teal">Auto-aprovado</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="f-fluxo" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">Fluxo de Caixa Projetado</div></div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-ghost btn-sm">30 dias</button>
+            <button class="btn btn-primary btn-sm">60 dias</button>
+            <button class="btn btn-ghost btn-sm">90 dias</button>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-bottom:16px">
+          <div class="metric"><div class="metric-label">Saldo Atual</div><div class="metric-value" style="color:var(--green)">R$ 84,2k</div></div>
+          <div class="metric"><div class="metric-label">Projetado 30d</div><div class="metric-value" style="color:var(--green)">R$ 128,5k</div><div class="metric-sub">+ R$ 44,3k</div></div>
+          <div class="metric"><div class="metric-label">Projetado 60d</div><div class="metric-value" style="color:var(--orange)">R$ 72,1k</div><div class="metric-sub">⚠️ Queda esperada</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Gráfico de Caixa — Próximos 60 Dias</span></div>
+          <div style="display:flex;align-items:flex-end;gap:6px;height:140px;padding:4px 0">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;height:100%;justify-content:flex-end">
+              <div style="width:100%;border-radius:3px 3px 0 0;background:var(--green);opacity:0.7" id="cfb-1"></div>
+              <div style="font-size:10px;color:var(--text3)">Abr s2</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;height:100%;justify-content:flex-end">
+              <div style="width:100%;border-radius:3px 3px 0 0;background:var(--green);opacity:0.7" id="cfb-2"></div>
+              <div style="font-size:10px;color:var(--text3)">Mai s1</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;height:100%;justify-content:flex-end">
+              <div style="width:100%;border-radius:3px 3px 0 0;background:var(--accent)" id="cfb-3"></div>
+              <div style="font-size:10px;color:var(--text3)">Mai s2</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;height:100%;justify-content:flex-end">
+              <div style="width:100%;border-radius:3px 3px 0 0;background:var(--orange);opacity:0.7" id="cfb-4"></div>
+              <div style="font-size:10px;color:var(--text3)">Jun s1</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;height:100%;justify-content:flex-end">
+              <div style="width:100%;border-radius:3px 3px 0 0;background:var(--red);opacity:0.6;border:1px dashed var(--red)" id="cfb-5"></div>
+              <div style="font-size:10px;color:var(--red)">Jun s2</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;height:100%;justify-content:flex-end">
+              <div style="width:100%;border-radius:3px 3px 0 0;background:var(--blue);opacity:0.4;border:1px dashed var(--blue)" id="cfb-6"></div>
+              <div style="font-size:10px;color:var(--blue)">Jul s1</div>
+            </div>
+          </div>
+          <div class="alert alert-danger" style="margin-top:12px">⚠️ <strong>Alerta de caixa:</strong> Projeção indica possível "vale" em Jun/s2 de R$ 18.400 — solicitar antecipação de recebíveis ou renegociar prazo com fornecedores.</div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="f-dre" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">DRE por Projeto — Raio-X do Lucro</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">OP-1041 · Kathiuscia Rabelo</span><span class="badge badge-orange">Em produção</span></div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text2)">Receita Total (contrato)</span><span style="font-weight:600;color:var(--green)">R$ 68.400</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">(-) MDF e ferragens</span><span>R$ 18.240</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">(-) Mão de obra fábrica</span><span>R$ 6.840</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">(-) Mão de obra montagem</span><span>R$ 2.736</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">(-) Logística / Frete</span><span>R$ 840</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">(-) Impostos (Simples)</span><span>R$ 4.104</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">(-) Comissão (Arq. Marina)</span><span>R$ 3.420</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)"><span style="font-weight:600">= Margem de Contribuição</span><span style="font-weight:600;color:var(--accent)">R$ 32.220</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">(-) Despesas fixas rateadas</span><span>R$ 4.788</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--border)"><span style="font-weight:600;font-size:14px">= Lucro Líquido</span><span style="font-weight:700;font-size:16px;color:var(--green)">R$ 27.432</span></div>
+              <div style="display:flex;justify-content:flex-end"><span class="badge badge-green">Margem: 40,1%</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Comparativo de Margem — Projetos</span></div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Kathiuscia Rabelo (OP-1041)</span><span style="color:var(--green)">40.1%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:80%;background:var(--green)"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Marcela e Bruno (OP-1037)</span><span style="color:var(--green)">31.4%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:63%;background:var(--green)"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Família Cruz (OP-1044)</span><span style="color:var(--orange)">24.2%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:48%;background:var(--orange)"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Ana Cristina (OP-1038)</span><span style="color:var(--red)">17.8%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:36%;background:var(--red)"></div></div>
+              </div>
+            </div>
+            <div class="alert alert-warning" style="margin-top:12px;font-size:12px">
+              ⚠️ OP-1038 abaixo da meta de margem (25%). Verificar custo de MDF real vs orçado.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="f-fiscal" style="display:none">
+        <div class="section-header">
+          <div><div class="section-title">Gestão Fiscal e Emissão de NF-e</div></div>
+          <button class="btn btn-primary">+ Emitir NF-e</button>
+        </div>
+        <div class="grid-3" style="margin-bottom:16px">
+          <div class="metric"><div class="metric-label">NF-e emitidas no mês</div><div class="metric-value">14</div></div>
+          <div class="metric"><div class="metric-label">NFS-e (serviços)</div><div class="metric-value">8</div></div>
+          <div class="metric"><div class="metric-label">Imposto apurado</div><div class="metric-value" style="color:var(--orange)">R$ 14,2k</div><div class="metric-sub">Simples Nacional</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Notas Fiscais Recentes</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>NF nº</th><th>Cliente</th><th>Tipo</th><th>Valor</th><th>Emissão</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>NF-001.842</td><td>Kathiuscia Rabelo</td><td>NF-e Produto</td><td>R$ 27.360</td><td>02/04</td><td><span class="badge badge-green">Autorizada</span></td></tr>
+                <tr><td>NFS-0.421</td><td>Kathiuscia Rabelo</td><td>NFS-e Serviço (montagem)</td><td>R$ 4.104</td><td>02/04</td><td><span class="badge badge-green">Emitida</span></td></tr>
+                <tr><td>NF-001.843</td><td>Família Silva</td><td>NF-e Produto</td><td>R$ 18.800</td><td>12/04</td><td><span class="badge badge-green">Autorizada</span></td></tr>
+                <tr><td>NF-001.844</td><td>Eduardo Costa</td><td>NF-e Produto</td><td>R$ 24.800</td><td>—</td><td><span class="badge badge-orange">Pendente emissão</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="divider"></div>
+          <button class="btn btn-ghost">📦 Exportar Pacote para Contabilidade (XMLs + Relatórios)</button>
+        </div>
+      </div>
+    </div><!-- end financeiro -->
+
+  </div><!-- end content -->
+</main>
+
+<!-- MODAIS -->
+
+<!-- Modal Novo Cliente -->
+<div class="modal-overlay" id="modal-novo-cliente">
+  <div class="modal">
+    <div class="modal-title">Novo Contato / Lead</div>
+    <div class="modal-sub">Cadastre um novo cliente ou parceiro no CRM</div>
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Nome completo</label><input type="text" class="form-input" placeholder="Nome do cliente"></div>
+      <div class="form-group"><label class="form-label">CPF / CNPJ</label><input type="text" class="form-input" placeholder="000.000.000-00"></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Telefone / WhatsApp</label><input type="text" class="form-input" placeholder="(61) 9 0000-0000"></div>
+      <div class="form-group"><label class="form-label">E-mail</label><input type="email" class="form-input" placeholder="email@exemplo.com"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Perfil</label>
+      <select class="form-input">
+        <option>Cliente Final</option>
+        <option>Arquiteto Parceiro</option>
+        <option>Construtora</option>
+        <option>Imobiliária</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Interesse / Projeto</label><input type="text" class="form-input" placeholder="Ex: Cozinha planejada + suíte"></div>
+    <div class="form-group"><label class="form-label">Como nos encontrou?</label>
+      <select class="form-input">
+        <option>Instagram</option>
+        <option>Indicação de arquiteto</option>
+        <option>Google</option>
+        <option>Indicação de amigo</option>
+        <option>Outro</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-ghost" onclick="closeModal('modal-novo-cliente')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-novo-cliente')">Cadastrar no CRM</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Agendar -->
+<div class="modal-overlay" id="modal-agendar">
+  <div class="modal">
+    <div class="modal-title">Agendar Visita / Medição</div>
+    <div class="modal-sub">Programar visita técnica ou comercial</div>
+    <div class="form-group"><label class="form-label">Cliente</label><input type="text" class="form-input" placeholder="Nome do cliente"></div>
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Data</label><input type="date" class="form-input"></div>
+      <div class="form-group"><label class="form-label">Hora</label><input type="time" class="form-input"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Tipo de Visita</label>
+      <select class="form-input">
+        <option>Medição Técnica</option>
+        <option>Visita Comercial</option>
+        <option>Pós-venda</option>
+        <option>Apresentação de Projeto</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Responsável</label>
+      <select class="form-input">
+        <option>Luiz Ferreira (medidor)</option>
+        <option>Lucas Silva (vendedor)</option>
+        <option>Gestor</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Endereço</label><input type="text" class="form-input" placeholder="Rua, número, bairro"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-ghost" onclick="closeModal('modal-agendar')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-agendar')">Agendar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Orçamento -->
+<div class="modal-overlay" id="modal-orcamento">
+  <div class="modal">
+    <div class="modal-title">Novo Orçamento</div>
+    <div class="modal-sub">Motor de precificação paramétrica</div>
+    <div class="form-group"><label class="form-label">Cliente</label><input type="text" class="form-input" placeholder="Selecionar cliente do CRM"></div>
+    <div class="form-group"><label class="form-label">Ambientes</label><input type="text" class="form-input" placeholder="Ex: Cozinha + Sala + 2 Quartos"></div>
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Tipo de MDF</label>
+        <select class="form-input">
+          <option>MDF 18mm Branco TX</option>
+          <option>MDF 18mm Madeirado Nogal</option>
+          <option>MDF 15mm Branco TX</option>
+          <option>MDF Premium Lacado</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Linha de Ferragem</label>
+        <select class="form-input">
+          <option>Rometal + Häfele Standard</option>
+          <option>Rometal + Häfele Premium (amortecimento)</option>
+          <option>Linha econômica</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="form-group"><label class="form-label">Chapas (m²)</label><input type="number" class="form-input" value="48" placeholder="m² de MDF"></div>
+      <div class="form-group"><label class="form-label">Markup desejado (%)</label><input type="number" class="form-input" value="35"></div>
+      <div class="form-group"><label class="form-label">Frete / Montagem</label><input type="number" class="form-input" value="1200"></div>
+    </div>
+    <div class="card-sm" style="background:rgba(232,197,71,0.06);border-color:rgba(232,197,71,0.2)">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Pré-cálculo automático</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Custo total estimado</span><span>R$ 18.240</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Impostos + comissão</span><span>R$ 3.600</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-top:8px;color:var(--accent)"><span>Preço de venda sugerido</span><span>R$ 33.800</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-ghost" onclick="closeModal('modal-orcamento')">Cancelar</button>
+      <button class="btn btn-ghost">Salvar rascunho</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-orcamento')">Gerar Orçamento Formal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Nova OP -->
+<div class="modal-overlay" id="modal-nova-op">
+  <div class="modal">
+    <div class="modal-title">Nova Ordem de Produção</div>
+    <div class="modal-sub">Gerada a partir de orçamento aprovado</div>
+    <div class="form-group"><label class="form-label">Orçamento de origem</label>
+      <select class="form-input">
+        <option>ORC-112 — Eduardo Costa (R$ 24.800)</option>
+        <option>ORC-113 — Família Oliveira (R$ 42.000)</option>
+        <option>ORC-114 — Construtora Viva (R$ 87.600)</option>
+      </select>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Data de início</label><input type="date" class="form-input"></div>
+      <div class="form-group"><label class="form-label">Prazo de expedição</label><input type="date" class="form-input"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Prioridade</label>
+      <select class="form-input">
+        <option>Normal</option>
+        <option>Alta</option>
+        <option>Urgente</option>
+      </select>
+    </div>
+    <div class="alert alert-info">
+      ✅ Sistema verificará o estoque e gerará alertas de compra se necessário.
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-ghost" onclick="closeModal('modal-nova-op')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-nova-op')">Gerar OP + Reservar Estoque</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Compra -->
+<div class="modal-overlay" id="modal-compra">
+  <div class="modal">
+    <div class="modal-title">Gerar Pedido de Compra</div>
+    <div class="modal-sub">Corrediça Telescópica 450mm — Rometal</div>
+    <div class="form-group"><label class="form-label">Fornecedor</label>
+      <select class="form-input">
+        <option>Rometal Ltda (preferencial)</option>
+        <option>Distribuidora Central</option>
+      </select>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Quantidade sugerida</label><input type="number" class="form-input" value="50"></div>
+      <div class="form-group"><label class="form-label">Custo unitário (R$)</label><input type="number" class="form-input" value="38.50"></div>
+    </div>
+    <div class="card-sm" style="background:rgba(74,158,255,0.06)">
+      <div style="display:flex;justify-content:space-between;font-size:14px"><span>Total do pedido</span><span style="font-weight:700;color:var(--blue)">R$ 1.925,00</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-ghost" onclick="closeModal('modal-compra')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-compra')">Aprovar e Enviar Pedido</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Novo Funcionário -->
+<div class="modal-overlay" id="modal-novo-func">
+  <div class="modal">
+    <div class="modal-title">Admitir Colaborador</div>
+    <div class="modal-sub">Prontuário digital do novo colaborador</div>
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Nome completo</label><input type="text" class="form-input"></div>
+      <div class="form-group"><label class="form-label">CPF</label><input type="text" class="form-input" placeholder="000.000.000-00"></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Cargo</label>
+        <select class="form-input">
+          <option>Operador de Seccionadora</option>
+          <option>Operador Coladeira</option>
+          <option>Almoxarife</option>
+          <option>Montador Externo</option>
+          <option>Vendedor/Projetista</option>
+          <option>Motorista</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Salário base (R$)</label><input type="number" class="form-input"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Data de admissão</label><input type="date" class="form-input"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-ghost" onclick="closeModal('modal-novo-func')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-novo-func')">Admitir e Criar Prontuário</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Viagem -->
+<div class="modal-overlay" id="modal-viagem">
+  <div class="modal">
+    <div class="modal-title">Iniciar Viagem</div>
+    <div class="modal-sub">Registrar saída do veículo</div>
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Veículo</label>
+        <select class="form-input">
+          <option>VW Polo — DAF-5C87</option>
+          <option>VW Delivery — BRA-2A24</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Condutor</label>
+        <select class="form-input">
+          <option>Luiz Ferreira</option>
+          <option>Lucas Silva</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">KM atual (odômetro)</label><input type="number" class="form-input" value="89420"></div>
+    <div class="form-group"><label class="form-label">Destino</label><input type="text" class="form-input" placeholder="Endereço de destino"></div>
+    <div class="form-group"><label class="form-label">Objetivo da viagem</label>
+      <select class="form-input">
+        <option>Medição Técnica</option>
+        <option>Entrega de Projeto</option>
+        <option>Montagem</option>
+        <option>Visita Comercial</option>
+        <option>Abastecimento</option>
+        <option>Manutenção</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-ghost" onclick="closeModal('modal-viagem')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-viagem')">Iniciar Viagem com GPS</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Navigation
+function showModule(mod) {
+// CONFIGURAÇÃO DO SUPABASE (substituir depois)
+const SUPABASE_URL = 'https://supabase.com/dashboard/project/rnlrwmeijxkfkukbzouo';
+const SUPABASE_ANON_KEY = 'rnlrwmeijxkfkukbzouo';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Verifica se está logado
+async function checkAuth() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) window.location.href = 'index.html';
+    else {
+        const userEmail = session.user.email;
+        const nomeExibicao = userEmail.split('@')[0];
+        // Atualiza nome na sidebar
+        const userNameEl = document.querySelector('.user-name');
+        if (userNameEl) userNameEl.innerText = nomeExibicao;
+    }
+}
+checkAuth();
+
+// Função de Logout (vamos adicionar depois um botão)
+async function fazerLogout() {
+    await supabase.auth.signOut();
+    window.location.href = 'index.html';
+}
+  document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  document.getElementById('mod-' + mod).classList.add('active');
+
+  const titles = {
+    dashboard: 'Painel de Controle',
+    vendas: 'Vendas & CRM',
+    estoque: 'Estoque & Almoxarifado',
+    producao: 'Produção & Fábrica',
+    rh: 'Recursos Humanos',
+    veiculos: 'Frota & Veículos',
+    financeiro: 'Financeiro'
+  };
+  document.getElementById('page-title').textContent = titles[mod] || mod;
+
+  // Find nav item
+  document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('onclick') && item.getAttribute('onclick').includes("'"+mod+"'")) {
+      item.classList.add('active');
+    }
+  });
+
+  // Close notif
+  document.getElementById('notif-panel').classList.remove('open');
+}
+
+// Tabs
+function switchTab(el, targetId) {
+  const moduleEl = el.closest('.module');
+  moduleEl.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+
+  const prefix = targetId.split('-')[0];
+  moduleEl.querySelectorAll('.tab-content').forEach(c => {
+    c.style.display = c.id === targetId ? 'block' : 'none';
+  });
+}
+
+// Modals
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+});
+
+// Notif toggle
+function toggleNotif() {
+  document.getElementById('notif-panel').classList.toggle('open');
+}
+
+// Close notif when clicking outside
+document.addEventListener('click', function(e) {
+  const panel = document.getElementById('notif-panel');
+  if (panel.classList.contains('open') && !panel.contains(e.target) && !e.target.closest('.badge-btn')) {
+    panel.classList.remove('open');
+  }
+});
+
+// Set cashflow bar heights
+const heights = ['75%','85%','100%','55%','30%','45%'];
+['cfb-1','cfb-2','cfb-3','cfb-4','cfb-5','cfb-6'].forEach((id, i) => {
+  const el = document.getElementById(id);
+  if (el) el.style.height = heights[i];
+});
+
+// Keyboard ESC for modals
+document.addEventListener('keydown', function(e) {
+
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+  }
+});
+</script>
+
+</body>
+</html>

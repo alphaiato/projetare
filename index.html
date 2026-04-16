@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projetare ERP · Login</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'DM Sans', sans-serif; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0f0f11;
+            color: #f0eee8;
+        }
+        .login-box {
+            background: #16161a;
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.08);
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 600;
+            color: #e8c547;
+            margin-bottom: 8px;
+        }
+        .sub {
+            color: #5c5a57;
+            margin-bottom: 28px;
+            font-size: 14px;
+        }
+        .input-group {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            font-size: 12px;
+            color: #9b9893;
+            margin-bottom: 5px;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            background: #1c1c22;
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+            outline: none;
+        }
+        input:focus { border-color: #e8c547; }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #e8c547;
+            color: #0f0f11;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover { background: #f0d050; }
+        .error {
+            color: #ff5c5c;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+        .toggle-link {
+            text-align: center;
+            margin-top: 18px;
+            color: #5c5a57;
+            font-size: 13px;
+        }
+        .toggle-link a {
+            color: #e8c547;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .footer-note {
+            margin-top: 24px;
+            font-size: 11px;
+            color: #3a3a3f;
+            text-align: center;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Biblioteca do Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div class="login-box" id="loginForm">
+    <div class="logo">Projetare</div>
+    <div class="sub">Sistema ERP · Acesso Restrito</div>
+    <div class="input-group">
+        <label>E-mail corporativo</label>
+        <input type="email" id="email" placeholder="funcionario@projetare.com">
+    </div>
+    <div class="input-group">
+        <label>Senha</label>
+        <input type="password" id="password" placeholder="••••••••">
+    </div>
+    <button onclick="handleLogin()">Entrar no sistema</button>
+    <div class="error" id="errorMsg"></div>
+    <div class="toggle-link">
+        <span id="toggleText">Primeiro acesso? </span><a onclick="toggleMode()" id="toggleAction">Criar conta</a>
+    </div>
+    <div class="footer-note">🔒 Dados criptografados · Supabase</div>
+</div>
+
+<script>
+    // ⚠️⚠️⚠️ ATENÇÃO ⚠️⚠️⚠️
+    // Mais tarde você vai substituir os valores abaixo pelos seus dados do Supabase!
+    const SUPABASE_URL = 'https://supabase.com/dashboard/project/rnlrwmeijxkfkukbzouo';
+    const SUPABASE_ANON_KEY = 'rnlrwmeijxkfkukbzouo';
+
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    
+    let isLoginMode = true;
+
+    window.toggleMode = function() {
+        isLoginMode = !isLoginMode;
+        document.getElementById('toggleText').innerText = isLoginMode ? 'Primeiro acesso? ' : 'Já tem conta? ';
+        document.getElementById('toggleAction').innerText = isLoginMode ? 'Criar conta' : 'Fazer login';
+        document.querySelector('button').innerText = isLoginMode ? 'Entrar no sistema' : 'Criar conta de funcionário';
+        document.getElementById('errorMsg').style.display = 'none';
+    };
+
+    window.handleLogin = async function() {
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const errorDiv = document.getElementById('errorMsg');
+        errorDiv.style.display = 'none';
+
+        if (!email || !password) {
+            errorDiv.innerText = 'Preencha todos os campos.';
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        let response;
+        if (isLoginMode) {
+            response = await supabase.auth.signInWithPassword({ email, password });
+        } else {
+            response = await supabase.auth.signUp({ email, password });
+        }
+
+        if (response.error) {
+            errorDiv.innerText = response.error.message;
+            errorDiv.style.display = 'block';
+        } else {
+            if (!isLoginMode) {
+                alert('Conta criada! Você já pode fazer login.');
+                toggleMode();
+            } else {
+                window.location.href = 'sistema.html';
+            }
+        }
+    };
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session) window.location.href = 'sistema.html';
+    });
+</script>
+
+</body>
+</html>
